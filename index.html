@@ -111,60 +111,73 @@
 
       <!-- Toolbar Buttons -->
       <div class="flex flex-wrap items-center gap-2">
-        <!-- Theme Toggle -->
-        <button id="btn-theme" type="button" title="Ganti Tema Terang / Gelap" class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+        <!-- Time Range Selector -->
+        <div class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-2.5 py-1.5 text-xs font-medium text-zinc-700 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200" title="Atur rentang jam heatmap">
+          <span class="text-zinc-400">Jam</span>
+          <select id="select-start-hour" aria-label="Jam mulai" class="bg-transparent font-semibold outline-none cursor-pointer dark:bg-zinc-900"></select>
+          <span class="text-zinc-400">–</span>
+          <select id="select-end-hour" aria-label="Jam selesai" class="bg-transparent font-semibold outline-none cursor-pointer dark:bg-zinc-900"></select>
+        </div>
+
+        <!-- Data Dropdown -->
+        <div class="relative present-hidden" id="data-menu-wrap">
+          <button id="btn-data-menu" type="button" class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+            <svg class="h-4 w-4 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375" />
+            </svg>
+            Data
+            <svg class="h-3.5 w-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </button>
+          <div id="data-dropdown" class="hidden absolute right-0 z-40 mt-2 w-48 origin-top-right rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+            <button id="btn-import-json" type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">
+              <svg class="h-4 w-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+              </svg>
+              Import CSV / JSON
+            </button>
+            <button id="btn-export-json" type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">
+              <svg class="h-4 w-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+              </svg>
+              Export CSV
+            </button>
+            <div class="my-1 border-t border-zinc-200 dark:border-zinc-800"></div>
+            <button id="btn-clear-all" type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-100 dark:text-zinc-200 dark:hover:bg-zinc-800">
+              Kosongkan Data
+            </button>
+            <button id="btn-reset" type="button" class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40">
+              Reset ke Contoh
+            </button>
+          </div>
+        </div>
+
+        <!-- Theme Toggle (Icon) -->
+        <button id="btn-theme" type="button" title="Ganti Tema Terang / Gelap" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-zinc-300 bg-white text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
           <svg id="icon-sun" class="hidden h-4 w-4 text-amber-400 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
           </svg>
           <svg id="icon-moon" class="block h-4 w-4 text-zinc-700 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
           </svg>
-          <span class="hidden sm:inline" id="theme-label">Terang</span>
+          <span class="sr-only" id="theme-label">Terang</span>
         </button>
 
-        <!-- Mode Presentasi -->
-        <button id="btn-present" type="button" class="inline-flex items-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:text-sky-200">
+        <!-- Mode Presentasi (Icon) -->
+        <button id="btn-present" type="button" title="Mode Presentasi" class="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-sky-500/40 bg-sky-500/10 text-sky-700 transition hover:bg-sky-500/20 dark:text-sky-200">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
           </svg>
-          <span id="btn-present-text">Mode Presentasi</span>
+          <span class="sr-only" id="btn-present-text">Mode Presentasi</span>
         </button>
 
-        <!-- Tambah Orang -->
-        <button id="btn-add" type="button" class="present-hidden inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 active:scale-[0.98]">
+        <!-- Tambah Anggota (Primary) -->
+        <button id="btn-add" type="button" class="present-hidden inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 active:scale-[0.98]">
           <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
-          Tambah Orang
-        </button>
-
-        <!-- Export CSV -->
-        <button id="btn-export-json" type="button" title="Download jadwal dalam format CSV (bisa diedit di Excel/Sheets)" class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
-          <svg class="h-4 w-4 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
-          </svg>
-          Export CSV
-        </button>
-
-        <!-- Import CSV / JSON -->
-        <button id="btn-import-json" type="button" title="Upload file CSV atau JSON" class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
-          <svg class="h-4 w-4 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
-          </svg>
-          Import CSV
-        </button>
-
-        <!-- Kosongkan Data -->
-        <button id="btn-clear-all" type="button" title="Hapus semua anggota untuk mulai dari nol" class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
-          Kosongkan
-        </button>
-
-        <!-- Reset Data Awal -->
-        <button id="btn-reset" type="button" title="Reset ke data contoh awal" class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-500/20 dark:text-rose-300">
-          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
-          </svg>
-          Reset
+          Tambah Anggota
         </button>
       </div>
     </header>
@@ -353,20 +366,38 @@
     // =========================================================================
     const STORAGE_KEY = 'heatmap_jadwal_tim_v2';
     const THEME_KEY = 'heatmap_jadwal_theme';
-    const START_MIN = 7 * 60;  // 07:00
-    const END_MIN = 22 * 60;   // 22:00
-    const STEP_MIN = 30;       // 30 menit (30 kolom)
+    const TIME_RANGE_KEY = 'heatmap_jadwal_time_range';
+    const STEP_MIN = 30;       // 30 menit per kolom
 
-    const SLOTS = [];
-    for (let m = START_MIN; m < END_MIN; m += STEP_MIN) {
-      SLOTS.push({
-        index: SLOTS.length,
-        start: m,
-        end: m + STEP_MIN,
-        label: minutesToTime(m),
-        rangeLabel: `${minutesToTime(m)} – ${minutesToTime(m + STEP_MIN)}`
-      });
+    let startHour = 7;
+    let endHour = 22;
+    try {
+      const savedRange = JSON.parse(localStorage.getItem(TIME_RANGE_KEY) || 'null');
+      if (savedRange && Number.isInteger(savedRange.startHour) && Number.isInteger(savedRange.endHour) && savedRange.startHour < savedRange.endHour) {
+        startHour = savedRange.startHour;
+        endHour = savedRange.endHour;
+      }
+    } catch {}
+
+    let SLOTS = [];
+    function buildSlots() {
+      const startMin = startHour * 60;
+      const endMin = endHour * 60;
+      SLOTS = [];
+      for (let m = startMin; m < endMin; m += STEP_MIN) {
+        SLOTS.push({
+          index: SLOTS.length,
+          start: m,
+          end: m + STEP_MIN,
+          label: minutesToTime(m),
+          rangeLabel: `${minutesToTime(m)} – ${minutesToTime(m + STEP_MIN)}`
+        });
+      }
+      if (typeof selectedSlotIndex === 'number' && selectedSlotIndex >= SLOTS.length) {
+        selectedSlotIndex = Math.max(0, SLOTS.length - 1);
+      }
     }
+    buildSlots();
 
     const DEFAULT_MEMBERS = [
       { id: 'raka',  name: 'Raka',  reason: 'Meeting Klien',             slots: [{ start: '09:00', end: '11:30', status: 'busy' }, { start: '14:00', end: '15:30', status: 'busy' }] },
@@ -930,6 +961,47 @@
     // =========================================================================
     // EVENT LISTENERS
     // =========================================================================
+    // Data dropdown toggle
+    const dataMenuWrap = document.getElementById('data-menu-wrap');
+    const dataDropdown = document.getElementById('data-dropdown');
+    document.getElementById('btn-data-menu').addEventListener('click', (e) => {
+      e.stopPropagation();
+      dataDropdown.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!dataMenuWrap.contains(e.target)) dataDropdown.classList.add('hidden');
+    });
+    dataDropdown.querySelectorAll('button').forEach(btn => {
+      btn.addEventListener('click', () => dataDropdown.classList.add('hidden'));
+    });
+
+    // Time range selector
+    const startHourSelect = document.getElementById('select-start-hour');
+    const endHourSelect = document.getElementById('select-end-hour');
+    for (let h = 0; h <= 23; h++) {
+      const label = `${String(h).padStart(2, '0')}:00`;
+      if (h < 23) startHourSelect.add(new Option(label, String(h), false, h === startHour));
+      if (h > 0) endHourSelect.add(new Option(label, String(h), false, h === endHour));
+    }
+    function handleTimeRangeChange() {
+      const s = parseInt(startHourSelect.value, 10);
+      const e = parseInt(endHourSelect.value, 10);
+      if (s >= e) {
+        showToast('Jam mulai harus lebih kecil dari jam selesai', true);
+        startHourSelect.value = String(startHour);
+        endHourSelect.value = String(endHour);
+        return;
+      }
+      startHour = s;
+      endHour = e;
+      localStorage.setItem(TIME_RANGE_KEY, JSON.stringify({ startHour, endHour }));
+      buildSlots();
+      renderAll();
+      showToast(`Rentang waktu diubah: ${String(startHour).padStart(2, '0')}:00 – ${String(endHour).padStart(2, '0')}:00`);
+    }
+    startHourSelect.addEventListener('change', handleTimeRangeChange);
+    endHourSelect.addEventListener('change', handleTimeRangeChange);
+
     document.getElementById('btn-theme').addEventListener('click', () => {
       const isDark = document.documentElement.classList.contains('dark');
       applyTheme(isDark ? 'light' : 'dark');
