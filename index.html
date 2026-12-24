@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Heatmap Irisan Jadwal Tim</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            surface: {
+              950: '#09090b',
+              900: '#111114',
+              850: '#16161a',
+              800: '#1e1e24',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+
+    /* Custom subtle scrollbars */
+    .custom-scroll::-webkit-scrollbar { height: 8px; width: 8px; }
+    .custom-scroll::-webkit-scrollbar-track { background: transparent; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: rgba(113, 113, 122, 0.35); border-radius: 9999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(113, 113, 122, 0.55); }
+
+    /* Presentation mode */
+    body.presentation-mode .present-hidden { display: none !important; }
+    body.presentation-mode .present-expand { max-width: 100%; padding-top: 1rem; }
+
+    /* Sticky left column */
+    .sticky-left { position: sticky; left: 0; z-index: 15; }
+    .sticky-left-head { position: sticky; left: 0; z-index: 25; }
+
+    /* Active selected column */
+    .col-active-head {
+      background-color: rgba(14, 165, 233, 0.22) !important;
+      box-shadow: inset 0 -2px 0 #0ea5e9;
+    }
+    .col-active-cell {
+      box-shadow: inset 2px 0 0 #0ea5e9, inset -2px 0 0 #0ea5e9;
+    }
+    .col-active-foot {
+      background-color: rgba(14, 165, 233, 0.16) !important;
+      box-shadow: inset 2px 0 0 #0ea5e9, inset -2px 0 0 #0ea5e9, inset 0 -2px 0 #0ea5e9;
+    }
+
+    /* Sweet spot column subtle glow */
+    .sweet-spot-head {
+      background-color: rgba(16, 185, 129, 0.18);
+      box-shadow: inset 0 -2px 0 #10b981;
+    }
+
+    #heatmap-tooltip { pointer-events: none; transition: opacity 0.12s ease; }
+  </style>
+</head>
+<body class="min-h-screen bg-zinc-50 text-zinc-900 antialiased transition-colors duration-200 dark:bg-surface-950 dark:text-zinc-100">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl border border-zinc-200 bg-white/95 px-4 py-3 text-sm font-medium text-zinc-900 shadow-2xl backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95 dark:text-zinc-100">
+    <span id="toast-dot" class="h-2.5 w-2.5 rounded-full bg-emerald-500"></span>
+    <span id="toast-msg">Tersimpan</span>
+  </div>
+
+  <!-- Floating Tooltip -->
+  <div id="heatmap-tooltip" class="fixed z-50 hidden max-w-xs rounded-xl border border-zinc-200 bg-white/95 px-3.5 py-2.5 text-xs shadow-2xl backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95">
+    <div id="tt-name" class="font-bold text-zinc-900 dark:text-white"></div>
+    <div id="tt-time" class="mt-0.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400"></div>
+    <div id="tt-status" class="mt-1.5 inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-semibold"></div>
+    <div id="tt-reason" class="mt-1.5 text-zinc-700 dark:text-zinc-300"></div>
+  </div>
+
+  <!-- Hidden file input for Import CSV / JSON -->
+  <input id="input-import-json" type="file" accept=".csv,.json,text/csv,application/json" class="hidden" />
+
+  <!-- Main Wrapper -->
+  <div class="mx-auto w-full max-w-[1600px] px-4 py-5 sm:px-6 lg:px-8 present-expand">
+
+    <!-- Header -->
+    <header class="flex flex-col gap-4 border-b border-zinc-200 pb-5 dark:border-zinc-800/90 lg:flex-row lg:items-center lg:justify-between">
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            Live Heatmap
+          </span>
+          <span class="rounded-full border border-zinc-300 bg-zinc-100 px-2.5 py-0.5 text-xs font-medium text-zinc-600 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-400">
+            07:00 – 22:00 WIB • 30 Slot / 30 Menit
+          </span>
+        </div>
+        <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-3xl">
+          Heatmap Irisan Jadwal Tim
+        </h1>
+        <p class="mt-1 text-sm text-zinc-600 dark:text-zinc-400 present-hidden">
+          Pantau bentrok, temukan <span class="font-semibold text-emerald-600 dark:text-emerald-400">Sweet Spot</span>, dan kelola jadwal tim secara interaktif.
+        </p>
+      </div>
+
+      <!-- Toolbar Buttons -->
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Theme Toggle -->
+        <button id="btn-theme" type="button" title="Ganti Tema Terang / Gelap" class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+          <svg id="icon-sun" class="hidden h-4 w-4 text-amber-400 dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+          <svg id="icon-moon" class="block h-4 w-4 text-zinc-700 dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" />
+          </svg>
+          <span class="hidden sm:inline" id="theme-label">Terang</span>
+        </button>
+
+        <!-- Mode Presentasi -->
+        <button id="btn-present" type="button" class="inline-flex items-center gap-2 rounded-xl border border-sky-500/40 bg-sky-500/10 px-3.5 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-500/20 dark:text-sky-200">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15" />
+          </svg>
+          <span id="btn-present-text">Mode Presentasi</span>
+        </button>
+
+        <!-- Tambah Orang -->
+        <button id="btn-add" type="button" class="present-hidden inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-3.5 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-500 active:scale-[0.98]">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+          </svg>
+          Tambah Orang
+        </button>
+
+        <!-- Export CSV -->
+        <button id="btn-export-json" type="button" title="Download jadwal dalam format CSV (bisa diedit di Excel/Sheets)" class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+          <svg class="h-4 w-4 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          Export CSV
+        </button>
+
+        <!-- Import CSV / JSON -->
+        <button id="btn-import-json" type="button" title="Upload file CSV atau JSON" class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+          <svg class="h-4 w-4 text-zinc-500 dark:text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          Import CSV
+        </button>
+
+        <!-- Kosongkan Data -->
+        <button id="btn-clear-all" type="button" title="Hapus semua anggota untuk mulai dari nol" class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm font-medium text-zinc-700 transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-200 dark:hover:bg-zinc-800">
+          Kosongkan
+        </button>
+
+        <!-- Reset Data Awal -->
+        <button id="btn-reset" type="button" title="Reset ke data contoh awal" class="present-hidden inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm font-medium text-rose-700 transition hover:bg-rose-500/20 dark:text-rose-300">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- 3 KPI Cards -->
+    <section class="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
+      <!-- Total Anggota -->
+      <div class="rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-surface-900">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">Total Anggota</span>
+          <span class="rounded-lg bg-zinc-100 p-1.5 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+            </svg>
+          </span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span id="kpi-total" class="text-3xl font-extrabold text-zinc-900 dark:text-white">13</span>
+          <span class="text-xs font-medium text-zinc-500 dark:text-zinc-400">orang terdaftar</span>
+        </div>
+      </div>
+
+      <!-- Sweet Spot Utama -->
+      <div class="rounded-2xl border border-emerald-500/35 bg-emerald-50 p-4 shadow-sm dark:border-emerald-500/30 dark:bg-emerald-950/25">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Sweet Spot Utama</span>
+          <span class="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800 dark:text-emerald-200">Rekomendasi</span>
+        </div>
+        <div class="mt-2">
+          <div id="kpi-best-range" class="text-2xl font-extrabold text-emerald-950 dark:text-white">17:00 – 21:00</div>
+          <div id="kpi-best-sub" class="mt-0.5 text-xs font-medium text-emerald-800 dark:text-emerald-200/80">11 orang bisa hadir</div>
+        </div>
+      </div>
+
+      <!-- Slot Paling Padat -->
+      <div class="rounded-2xl border border-rose-500/35 bg-rose-50 p-4 shadow-sm dark:border-rose-500/30 dark:bg-rose-950/25">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold uppercase tracking-wider text-rose-700 dark:text-rose-300">Slot Paling Padat</span>
+          <span class="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-[11px] font-bold text-rose-800 dark:text-rose-200">Hindari</span>
+        </div>
+        <div class="mt-2">
+          <div id="kpi-worst-range" class="text-2xl font-extrabold text-rose-950 dark:text-white">09:00 – 10:00</div>
+          <div id="kpi-worst-sub" class="mt-0.5 text-xs font-medium text-rose-800 dark:text-rose-200/80">Hanya 2 orang tersedia</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Legend & Filter Bar -->
+    <section class="mt-5 flex flex-col gap-3 rounded-2xl border border-zinc-200 bg-white p-3.5 shadow-sm dark:border-zinc-800 dark:bg-surface-900 lg:flex-row lg:items-center lg:justify-between">
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 px-3 py-1.5 text-xs font-medium text-zinc-700 select-none dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-300">
+          <input id="toggle-tentative" type="checkbox" class="h-3.5 w-3.5 rounded border-zinc-400 text-amber-500 focus:ring-0" />
+          <span>Hitung <strong class="text-amber-600 dark:text-amber-400">Tentatif</strong> sebagai Available</span>
+        </label>
+        <span class="hidden text-xs text-zinc-400 sm:inline">• Klik kolom jam untuk melihat detail siapa yang bisa/sibuk</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-zinc-700 dark:text-zinc-300">
+        <div class="flex items-center gap-1.5">
+          <span class="h-3.5 w-3.5 rounded border border-emerald-500/40 bg-emerald-500/20"></span>
+          <span>Available / Kosong</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="h-3.5 w-3.5 rounded border border-amber-500/60 bg-amber-400/50 dark:bg-amber-500/40"></span>
+          <span>Tentatif / Mengambang</span>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="h-3.5 w-3.5 rounded border border-rose-500/60 bg-rose-500/70 dark:bg-rose-500/60"></span>
+          <span>Sibuk (Pasti)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Heatmap Card -->
+    <section class="mt-4 overflow-hidden rounded-2xl border border-zinc-200 bg-white shadow-sm dark:border-zinc-800 dark:bg-surface-900">
+      <div class="custom-scroll overflow-x-auto">
+        <table class="w-full min-w-[1220px] border-collapse text-left">
+          <thead id="matrix-head"></thead>
+          <tbody id="matrix-body" class="divide-y divide-zinc-200 dark:divide-zinc-800/70"></tbody>
+          <tfoot id="matrix-foot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <!-- Slot Time Detail Panel -->
+    <section class="mt-5 rounded-2xl border border-zinc-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-surface-900 sm:p-5">
+      <div class="flex flex-col gap-2 border-b border-zinc-200 pb-3.5 dark:border-zinc-800 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-600 dark:text-sky-400">Detail Slot Waktu Terpilih</span>
+          <h2 id="detail-title" class="mt-0.5 text-xl font-extrabold text-zinc-900 dark:text-white">17:00 – 17:30 WIB</h2>
+        </div>
+        <div id="detail-badges" class="flex flex-wrap items-center gap-2 text-xs font-semibold"></div>
+      </div>
+
+      <div class="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+        <!-- BISA -->
+        <div class="rounded-xl border border-emerald-500/25 bg-emerald-50/70 p-3.5 dark:bg-emerald-950/15">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">Bisa (Available)</h3>
+            <span id="detail-avail-count" class="rounded-full bg-emerald-500/20 px-2 py-0.5 text-xs font-bold text-emerald-800 dark:text-emerald-200">0</span>
+          </div>
+          <ul id="detail-avail-list" class="mt-3 space-y-1.5 text-sm"></ul>
+        </div>
+
+        <!-- TENTATIF -->
+        <div class="rounded-xl border border-amber-500/25 bg-amber-50/70 p-3.5 dark:bg-amber-950/15">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">Tentatif</h3>
+            <span id="detail-tent-count" class="rounded-full bg-amber-500/20 px-2 py-0.5 text-xs font-bold text-amber-800 dark:text-amber-200">0</span>
+          </div>
+          <ul id="detail-tent-list" class="mt-3 space-y-1.5 text-sm"></ul>
+        </div>
+
+        <!-- SIBUK -->
+        <div class="rounded-xl border border-rose-500/25 bg-rose-50/70 p-3.5 dark:bg-rose-950/15">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300">Sibuk (Bentrok)</h3>
+            <span id="detail-busy-count" class="rounded-full bg-rose-500/20 px-2 py-0.5 text-xs font-bold text-rose-800 dark:text-rose-200">0</span>
+          </div>
+          <ul id="detail-busy-list" class="mt-3 space-y-1.5 text-sm"></ul>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-6 pb-4 text-center text-xs text-zinc-500 present-hidden">
+      Heatmap Irisan Jadwal Tim • Perubahan tersimpan otomatis di localStorage • Siap deploy ke Vercel.
+    </footer>
+  </div>
+
+  <!-- MODAL: Tambah / Edit Orang -->
+  <div id="modal-member" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-xl rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+      <div class="flex items-center justify-between border-b border-zinc-200 pb-3 dark:border-zinc-800">
+        <h3 id="modal-member-title" class="text-base font-bold text-zinc-900 dark:text-white">Tambah Orang</h3>
+        <button type="button" onclick="closeMemberModal()" class="rounded-lg p-1 text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-white">
+          <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="form-member" class="mt-4 space-y-4">
+        <input type="hidden" id="member-id" />
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Nama</label>
+            <input id="member-name" type="text" required placeholder="Contoh: Ujang" class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-sky-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white" />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-semibold text-zinc-700 dark:text-zinc-300">Alasan / Kegiatan</label>
+            <input id="member-reason" type="text" required placeholder="Contoh: Kelas, KKN, Gawe" class="w-full rounded-xl border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-sky-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-950 dark:text-white" />
+          </div>
+        </div>
+
+        <div>
+          <div class="mb-2 flex items-center justify-between">
+            <label class="text-xs font-semibold text-zinc-700 dark:text-zinc-300">Slot Waktu Bentrok / Tentatif</label>
+            <button type="button" onclick="addSlotRow()" class="text-xs font-bold text-emerald-600 hover:text-emerald-500 dark:text-emerald-400">
+              + Tambah Slot Waktu
+            </button>
+          </div>
+          <div id="slots-container" class="custom-scroll max-h-60 space-y-2 overflow-y-auto pr-1"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 border-t border-zinc-200 pt-4 dark:border-zinc-800">
+          <button type="button" onclick="closeMemberModal()" class="rounded-xl border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">Batal</button>
+          <button type="submit" class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Custom Confirm (No native confirm/alert) -->
+  <div id="modal-confirm" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div class="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-5 shadow-2xl dark:border-zinc-700 dark:bg-zinc-900">
+      <h3 id="confirm-title" class="text-base font-bold text-zinc-900 dark:text-white">Konfirmasi</h3>
+      <p id="confirm-msg" class="mt-2 text-sm text-zinc-600 dark:text-zinc-300"></p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button id="confirm-cancel" type="button" class="rounded-xl border border-zinc-300 px-3.5 py-2 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800">Batal</button>
+        <button id="confirm-ok" type="button" class="rounded-xl bg-rose-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-rose-500">Ya, Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIG & PRE-LOADED 13 TEAM MEMBERS
+    // =========================================================================
+    const STORAGE_KEY = 'heatmap_jadwal_tim_v2';
+    const THEME_KEY = 'heatmap_jadwal_theme';
+    const START_MIN = 7 * 60;  // 07:00
+    const END_MIN = 22 * 60;   // 22:00
+    const STEP_MIN = 30;       // 30 menit (30 kolom)
+
+    const SLOTS = [];
+    for (let m = START_MIN; m < END_MIN; m += STEP_MIN) {
+      SLOTS.push({
+        index: SLOTS.length,
+        start: m,
+        end: m + STEP_MIN,
+        label: minutesToTime(m),
+        rangeLabel: `${minutesToTime(m)} – ${minutesToTime(m + STEP_MIN)}`
+      });
+    }
+
+    const DEFAULT_MEMBERS = [
+      { id: 'raka',  name: 'Raka',  reason: 'Meeting Klien',             slots: [{ start: '09:00', end: '11:30', status: 'busy' }, { start: '14:00', end: '15:30', status: 'busy' }] },
+      { id: 'sinta', name: 'Sinta', reason: 'Kuliah Pagi',               slots: [{ start: '08:00', end: '11:00', status: 'busy' }] },
+      { id: 'bima',  name: 'Bima',  reason: 'Standup & Coding',          slots: [{ start: '09:30', end: '12:00', status: 'busy' }] },
+      { id: 'dewi',  name: 'Dewi',  reason: 'Menunggu konfirmasi jadwal',slots: [{ start: '13:00', end: '17:00', status: 'tentative' }] },
+      { id: 'fajar', name: 'Fajar', reason: 'Shift Kerja',               slots: [{ start: '10:00', end: '16:00', status: 'busy' }] },
+      { id: 'nadia', name: 'Nadia', reason: 'Kelas Siang',               slots: [{ start: '12:30', end: '15:00', status: 'busy' }] },
+      { id: 'reno',  name: 'Reno',  reason: 'Fleksibel (tentatif)',      slots: [{ start: '07:00', end: '10:00', status: 'tentative' }] }
+    ];
+
+    // =========================================================================
+    // STATE
+    // =========================================================================
+    let members = loadMembers();
+    let countTentativeAsAvailable = false;
+    let selectedSlotIndex = 20; // Default 17:00 - 17:30
+    let confirmCallback = null;
+
+    // =========================================================================
+    // HELPERS
+    // =========================================================================
+    function minutesToTime(mins) {
+      const h = Math.floor(mins / 60);
+      const m = mins % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function timeToMinutes(str) {
+      if (!str) return 0;
+      const [h, m] = String(str).replace('.', ':').trim().split(':');
+      return (parseInt(h, 10) || 0) * 60 + (parseInt(m, 10) || 0);
+    }
+
+    function formatHours(mins) {
+      const h = mins / 60;
+      return Number.isInteger(h) ? `${h}j` : `${h.toFixed(1)}j`;
+    }
+
+    function loadMembers() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_MEMBERS);
+        const parsed = JSON.parse(raw);
+        return Array.isArray(parsed) && parsed.length > 0 ? parsed : structuredClone(DEFAULT_MEMBERS);
+      } catch {
+        return structuredClone(DEFAULT_MEMBERS);
+      }
+    }
+
+    function saveMembers() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(members));
+      } catch {
+        showToast('Gagal menyimpan ke localStorage', true);
+      }
+    }
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-dot').className = `h-2.5 w-2.5 rounded-full ${isError ? 'bg-rose-500' : 'bg-emerald-500'}`;
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2600);
+    }
+
+    function openConfirm(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-msg').textContent = message;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirm() {
+      const modal = document.getElementById('modal-confirm');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    function getMemberSlotStatus(member, slot) {
+      let status = 'free';
+      for (const s of (member.slots || [])) {
+        const start = timeToMinutes(s.start);
+        const end = timeToMinutes(s.end);
+        if (start < slot.end && end > slot.start) {
+          if (s.status === 'busy') return { status: 'busy', reason: member.reason || 'Sibuk' };
+          if (s.status === 'tentative') status = 'tentative';
+        }
+      }
+      return {
+        status,
+        reason: status === 'tentative' ? (member.reason || 'Tentatif') : 'Kosong / Available'
+      };
+    }
+
+    function getAvailableCountPerSlot() {
+      return SLOTS.map(slot => {
+        let count = 0;
+        members.forEach(m => {
+          const st = getMemberSlotStatus(m, slot).status;
+          if (st === 'free' || (countTentativeAsAvailable && st === 'tentative')) count++;
+        });
+        return count;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    }
+
+    // =========================================================================
+    // RENDER ALL
+    // =========================================================================
+    function renderAll() {
+      const availCounts = getAvailableCountPerSlot();
+      const maxAvail = members.length ? Math.max(...availCounts) : 0;
+      const minAvail = members.length ? Math.min(...availCounts) : 0;
+
+      renderKPIs(availCounts, maxAvail, minAvail);
+      renderMatrix(availCounts, maxAvail);
+      renderDetailPanel();
+    }
+
+    function renderKPIs(availCounts, maxAvail, minAvail) {
+      document.getElementById('kpi-total').textContent = members.length;
+
+      if (members.length === 0) {
+        document.getElementById('kpi-best-range').textContent = '-';
+        document.getElementById('kpi-best-sub').textContent = 'Belum ada data';
+        document.getElementById('kpi-worst-range').textContent = '-';
+        document.getElementById('kpi-worst-sub').textContent = 'Belum ada data';
+        return;
+      }
+
+      // Longest consecutive Sweet Spot block
+      const bestIndices = availCounts.map((c, i) => (c === maxAvail ? i : -1)).filter(i => i !== -1);
+      const bestRange = `${SLOTS[bestIndices[0]].label} – ${minutesToTime(SLOTS[bestIndices[bestIndices.length - 1]].end)}`;
+      document.getElementById('kpi-best-range').textContent = bestRange;
+      document.getElementById('kpi-best-sub').textContent = `${maxAvail} dari ${members.length} orang bisa hadir`;
+
+      // Most crowded slot
+      const worstIndices = availCounts.map((c, i) => (c === minAvail ? i : -1)).filter(i => i !== -1);
+      const worstRange = `${SLOTS[worstIndices[0]].label} – ${minutesToTime(SLOTS[worstIndices[worstIndices.length - 1]].end)}`;
+      document.getElementById('kpi-worst-range').textContent = worstRange;
+      document.getElementById('kpi-worst-sub').textContent = `Hanya ${minAvail} orang tersedia`;
+    }
+
+    function renderMatrix(availCounts, maxAvail) {
+      // THEAD
+      const thead = document.getElementById('matrix-head');
+      let h = '<tr class="border-b border-zinc-200 bg-zinc-100/90 dark:border-zinc-800 dark:bg-zinc-950/90">';
+      h += `<th class="sticky-left-head w-60 min-w-[230px] border-r border-zinc-200 bg-zinc-100 px-4 py-3 text-xs font-bold uppercase tracking-wider text-zinc-600 dark:border-zinc-800 dark:bg-zinc-950 dark:text-zinc-400">Anggota & Alasan</th>`;
+
+      SLOTS.forEach(slot => {
+        const isHour = slot.start % 60 === 0;
+        const isActive = slot.index === selectedSlotIndex;
+        const isSweet = members.length > 0 && availCounts[slot.index] === maxAvail && maxAvail > 0;
+        h += `
+          <th
+            onclick="selectSlot(${slot.index})"
+            title="Klik untuk detail ${slot.rangeLabel}"
+            class="cursor-pointer select-none border-r ${isHour ? 'border-zinc-300 dark:border-zinc-700/80' : 'border-zinc-200/70 dark:border-zinc-800/40'} px-0.5 py-2.5 text-center transition hover:bg-sky-500/10 ${isSweet && !isActive ? 'sweet-spot-head' : ''} ${isActive ? 'col-active-head' : ''}"
+          >
+            <div class="font-mono text-[10px] font-bold ${isHour ? 'text-zinc-800 dark:text-zinc-200' : 'text-zinc-400 dark:text-zinc-500'}">${isHour ? slot.label : ':30'}</div>
+          </th>`;
+      });
+      h += '</tr>';
+      thead.innerHTML = h;
+
+      // TBODY
+      const tbody = document.getElementById('matrix-body');
+      if (members.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="${SLOTS.length + 1}" class="px-6 py-10 text-center text-sm text-zinc-500">Belum ada data anggota. Klik <strong>+ Tambah Orang</strong> untuk memulai.</td></tr>`;
+      } else {
+        let b = '';
+        members.forEach(m => {
+          // Calculate busy/tentative/free hours
+          let busyMin = 0;
+          let freeMin = 0;
+          SLOTS.forEach(slot => {
+            const st = getMemberSlotStatus(m, slot).status;
+            if (st === 'free') freeMin += STEP_MIN;
+            else busyMin += STEP_MIN;
+          });
+
+          b += `<tr class="group transition-colors hover:bg-zinc-50 dark:hover:bg-zinc-800/35">`;
+          b += `
+            <td class="sticky-left border-r border-zinc-200 bg-white px-3.5 py-2.5 group-hover:bg-zinc-50 dark:border-zinc-800 dark:bg-surface-900 dark:group-hover:bg-zinc-800/70">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2">
+                    <span class="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">${escapeHtml(m.name)}</span>
+                    <span class="shrink-0 rounded-md bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300" title="Jam Sibuk / Kosong">
+                      ${formatHours(busyMin)} / ${formatHours(freeMin)}
+                    </span>
+                  </div>
+                  <div class="mt-0.5 truncate text-[11px] text-zinc-500 dark:text-zinc-400" title="${escapeAttr(m.reason || '')}">${escapeHtml(m.reason || '-')}</div>
+                </div>
+                <div class="present-hidden flex shrink-0 items-center gap-0.5">
+                  <button onclick="openEditMember('${m.id}')" title="Edit ${escapeAttr(m.name)}" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-sky-500/15 hover:text-sky-600 dark:hover:text-sky-400">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>
+                  </button>
+                  <button onclick="confirmDeleteMember('${m.id}', '${escapeAttr(m.name)}')" title="Hapus ${escapeAttr(m.name)}" class="rounded-lg p-1.5 text-zinc-400 transition hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-400">
+                    <svg class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>
+                  </button>
+                </div>
+              </div>
+            </td>`;
+
+          SLOTS.forEach(slot => {
+            const info = getMemberSlotStatus(m, slot);
+            const isHour = slot.start % 60 === 0;
+            const isActive = slot.index === selectedSlotIndex;
+
+            let colorCls = 'bg-emerald-500/15 hover:bg-emerald-500/30';
+            if (info.status === 'busy') colorCls = 'bg-rose-500/70 hover:bg-rose-500/90 dark:bg-rose-500/60 dark:hover:bg-rose-500/80';
+            if (info.status === 'tentative') colorCls = 'bg-amber-400/55 hover:bg-amber-400/80 dark:bg-amber-500/40 dark:hover:bg-amber-500/65';
+
+            b += `
+              <td
+                onclick="selectSlot(${slot.index})"
+                onmouseenter="showTooltip(event, '${escapeAttr(m.name)}', '${slot.rangeLabel}', '${info.status}', '${escapeAttr(info.reason)}')"
+                onmousemove="moveTooltip(event)"
+                onmouseleave="hideTooltip()"
+                class="cursor-pointer border-r ${isHour ? 'border-zinc-300/80 dark:border-zinc-700/60' : 'border-zinc-200/60 dark:border-zinc-800/40'} p-0.5 ${isActive ? 'col-active-cell' : ''}"
+              >
+                <div class="h-7 w-full rounded-[4px] transition-colors ${colorCls}"></div>
+              </td>`;
+          });
+          b += `</tr>`;
+        });
+        tbody.innerHTML = b;
+      }
+
+      // TFOOT (Sticky Summary Row with Sweet Spot highlight)
+      const tfoot = document.getElementById('matrix-foot');
+      let f = `<tr class="border-t-2 border-zinc-300 bg-zinc-100/95 dark:border-zinc-700 dark:bg-zinc-950/95">`;
+      f += `
+        <td class="sticky-left border-r border-zinc-200 bg-zinc-100 px-4 py-3 dark:border-zinc-800 dark:bg-zinc-950">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">Total Available</div>
+          <div class="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">${countTentativeAsAvailable ? 'Termasuk Tentatif' : 'Hanya Kosong Pasti'}</div>
+        </td>`;
+
+      const total = Math.max(members.length, 1);
+      SLOTS.forEach(slot => {
+        const count = availCounts[slot.index];
+        const pct = Math.round((count / total) * 100);
+        const isHour = slot.start % 60 === 0;
+        const isActive = slot.index === selectedSlotIndex;
+        const isSweet = members.length > 0 && count === maxAvail && maxAvail > 0;
+
+        let textCls = 'text-rose-600 dark:text-rose-400';
+        let barCls = 'bg-rose-500';
+        if (pct >= 70) { textCls = 'text-emerald-700 dark:text-emerald-300'; barCls = 'bg-emerald-500'; }
+        else if (pct >= 45) { textCls = 'text-amber-700 dark:text-amber-300'; barCls = 'bg-amber-400'; }
+
+        f += `
+          <td
+            onclick="selectSlot(${slot.index})"
+            class="cursor-pointer border-r ${isHour ? 'border-zinc-300 dark:border-zinc-700/80' : 'border-zinc-200/70 dark:border-zinc-800/40'} px-0.5 py-2 text-center align-bottom transition hover:bg-sky-500/10 ${isSweet ? 'bg-emerald-500/10' : ''} ${isActive ? 'col-active-foot' : ''}"
+          >
+            <div class="flex flex-col items-center justify-end gap-1">
+              ${isSweet ? '<span class="h-1.5 w-1.5 rounded-full bg-emerald-500" title="Sweet Spot"></span>' : ''}
+              <span class="font-mono text-xs font-extrabold ${textCls}">${count}</span>
+              <div class="flex h-6 w-3 items-end overflow-hidden rounded-sm bg-zinc-200 dark:bg-zinc-800">
+                <div class="w-full rounded-sm ${barCls}" style="height: ${Math.max(pct, 6)}%"></div>
+              </div>
+            </div>
+          </td>`;
+      });
+      f += `</tr>`;
+      tfoot.innerHTML = f;
+    }
+
+    function renderDetailPanel() {
+      const slot = SLOTS[selectedSlotIndex] || SLOTS[0];
+      document.getElementById('detail-title').textContent = `${slot.rangeLabel} WIB`;
+
+      const avail = [], tent = [], busy = [];
+      members.forEach(m => {
+        const info = getMemberSlotStatus(m, slot);
+        if (info.status === 'free') avail.push({ m, reason: info.reason });
+        else if (info.status === 'tentative') tent.push({ m, reason: info.reason });
+        else busy.push({ m, reason: info.reason });
+      });
+
+      document.getElementById('detail-badges').innerHTML = `
+        <span class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-300">${avail.length} Bisa</span>
+        <span class="rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-amber-700 dark:text-amber-300">${tent.length} Tentatif</span>
+        <span class="rounded-full border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-rose-700 dark:text-rose-300">${busy.length} Sibuk</span>
+      `;
+
+      document.getElementById('detail-avail-count').textContent = avail.length;
+      document.getElementById('detail-tent-count').textContent = tent.length;
+      document.getElementById('detail-busy-count').textContent = busy.length;
+
+      document.getElementById('detail-avail-list').innerHTML = avail.length
+        ? avail.map(x => `<li class="flex items-center justify-between rounded-lg bg-white px-2.5 py-1.5 shadow-sm dark:bg-zinc-950/70"><span class="font-semibold text-zinc-900 dark:text-zinc-100">${escapeHtml(x.m.name)}</span><span class="text-xs text-emerald-600 dark:text-emerald-400">Kosong</span></li>`).join('')
+        : `<li class="text-xs italic text-zinc-500">Tidak ada yang kosong pasti.</li>`;
+
+      document.getElementById('detail-tent-list').innerHTML = tent.length
+        ? tent.map(x => `<li class="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 shadow-sm dark:bg-zinc-950/70"><span class="font-semibold text-zinc-900 dark:text-zinc-100">${escapeHtml(x.m.name)}</span><span class="truncate text-xs text-amber-600 dark:text-amber-300">${escapeHtml(x.reason)}</span></li>`).join('')
+        : `<li class="text-xs italic text-zinc-500">Tidak ada status tentatif.</li>`;
+
+      document.getElementById('detail-busy-list').innerHTML = busy.length
+        ? busy.map(x => `<li class="flex items-center justify-between gap-2 rounded-lg bg-white px-2.5 py-1.5 shadow-sm dark:bg-zinc-950/70"><span class="font-semibold text-zinc-900 dark:text-zinc-100">${escapeHtml(x.m.name)}</span><span class="truncate text-xs text-rose-600 dark:text-rose-300">${escapeHtml(x.reason)}</span></li>`).join('')
+        : `<li class="text-xs italic text-zinc-500">Tidak ada yang bentrok!</li>`;
+    }
+
+    function selectSlot(index) {
+      selectedSlotIndex = index;
+      renderAll();
+    }
+
+    // =========================================================================
+    // TOOLTIP
+    // =========================================================================
+    function showTooltip(e, name, time, status, reason) {
+      const tt = document.getElementById('heatmap-tooltip');
+      document.getElementById('tt-name').textContent = name;
+      document.getElementById('tt-time').textContent = `${time} WIB`;
+      const st = document.getElementById('tt-status');
+      if (status === 'busy') {
+        st.className = 'mt-1.5 inline-flex items-center rounded-md bg-rose-500/20 px-2 py-0.5 font-semibold text-rose-700 dark:text-rose-300';
+        st.textContent = 'Sibuk (Pasti)';
+      } else if (status === 'tentative') {
+        st.className = 'mt-1.5 inline-flex items-center rounded-md bg-amber-500/20 px-2 py-0.5 font-semibold text-amber-700 dark:text-amber-300';
+        st.textContent = 'Tentatif / Mengambang';
+      } else {
+        st.className = 'mt-1.5 inline-flex items-center rounded-md bg-emerald-500/20 px-2 py-0.5 font-semibold text-emerald-700 dark:text-emerald-300';
+        st.textContent = 'Available / Kosong';
+      }
+      document.getElementById('tt-reason').textContent = reason;
+      tt.classList.remove('hidden');
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const tt = document.getElementById('heatmap-tooltip');
+      let x = e.clientX + 14;
+      let y = e.clientY + 14;
+      if (x + 220 > window.innerWidth) x = e.clientX - 220;
+      if (y + 110 > window.innerHeight) y = e.clientY - 110;
+      tt.style.left = `${x}px`;
+      tt.style.top = `${y}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById('heatmap-tooltip').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // CRUD MODAL (TAMBAH / EDIT ORANG + MULTIPLE SLOT WAKTU)
+    // =========================================================================
+    function addSlotRow(slot = { start: '08:00', end: '10:00', status: 'busy' }) {
+      const container = document.getElementById('slots-container');
+      const row = document.createElement('div');
+      row.className = 'slot-row grid grid-cols-12 items-center gap-2 rounded-xl border border-zinc-200 bg-zinc-50 p-2 dark:border-zinc-800 dark:bg-zinc-950';
+      row.innerHTML = `
+        <input type="time" value="${slot.start}" class="s-start col-span-4 rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900 focus:border-sky-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white" />
+        <input type="time" value="${slot.end}" class="s-end col-span-4 rounded-lg border border-zinc-300 bg-white px-2.5 py-1.5 text-xs text-zinc-900 focus:border-sky-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white" />
+        <select class="s-status col-span-3 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-xs text-zinc-900 focus:border-sky-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-white">
+          <option value="busy" ${slot.status === 'busy' ? 'selected' : ''}>Sibuk</option>
+          <option value="tentative" ${slot.status === 'tentative' ? 'selected' : ''}>Tentatif</option>
+        </select>
+        <button type="button" onclick="this.closest('.slot-row').remove()" title="Hapus slot" class="col-span-1 flex items-center justify-center rounded-lg p-1 text-zinc-400 hover:bg-rose-500/15 hover:text-rose-500">
+          <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      `;
+      container.appendChild(row);
+    }
+
+    function openAddMember() {
+      document.getElementById('modal-member-title').textContent = 'Tambah Orang Baru';
+      document.getElementById('member-id').value = '';
+      document.getElementById('member-name').value = '';
+      document.getElementById('member-reason').value = '';
+      document.getElementById('slots-container').innerHTML = '';
+      addSlotRow();
+      const modal = document.getElementById('modal-member');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function openEditMember(id) {
+      const m = members.find(x => x.id === id);
+      if (!m) return;
+      document.getElementById('modal-member-title').textContent = `Edit Jadwal: ${m.name}`;
+      document.getElementById('member-id').value = m.id;
+      document.getElementById('member-name').value = m.name;
+      document.getElementById('member-reason').value = m.reason || '';
+      document.getElementById('slots-container').innerHTML = '';
+      (m.slots && m.slots.length ? m.slots : [{ start: '08:00', end: '10:00', status: 'busy' }]).forEach(s => addSlotRow(s));
+      const modal = document.getElementById('modal-member');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeMemberModal() {
+      const modal = document.getElementById('modal-member');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function confirmDeleteMember(id, name) {
+      openConfirm('Hapus Anggota', `Yakin ingin menghapus "${name}" dari jadwal tim?`, () => {
+        members = members.filter(m => m.id !== id);
+        saveMembers();
+        renderAll();
+        showToast(`${name} dihapus`);
+      });
+    }
+
+    // =========================================================================
+    // EXPORT / IMPORT CSV & JSON
+    // =========================================================================
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function exportJSON() {
+      const rows = ['name,reason,start,end,status'];
+      members.forEach(m => {
+        const slots = (m.slots && m.slots.length) ? m.slots : [{ start: '', end: '', status: 'busy' }];
+        slots.forEach(s => {
+          rows.push([
+            csvEscape(m.name),
+            csvEscape(m.reason || ''),
+            csvEscape(s.start || ''),
+            csvEscape(s.end || ''),
+            csvEscape(s.status || 'busy')
+          ].join(','));
+        });
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'jadwal-tim.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('File jadwal-tim.csv diunduh');
+    }
+
+    function parseCSVLine(line, delimiter) {
+      const res = [];
+      let cur = '';
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+          else inQuotes = !inQuotes;
+        } else if (ch === delimiter && !inQuotes) {
+          res.push(cur.trim());
+          cur = '';
+        } else {
+          cur += ch;
+        }
+      }
+      res.push(cur.trim());
+      return res;
+    }
+
+    function parseCSVMembers(text) {
+      const lines = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n').split('\n').filter(l => l.trim());
+      if (lines.length < 2) throw new Error('CSV kosong');
+      const delimiter = lines[0].includes(';') && !lines[0].includes(',') ? ';' : ',';
+      const headers = parseCSVLine(lines[0], delimiter).map(h => h.toLowerCase());
+      const idxName = headers.indexOf('name');
+      const idxReason = headers.indexOf('reason');
+      const idxStart = headers.indexOf('start');
+      const idxEnd = headers.indexOf('end');
+      const idxStatus = headers.indexOf('status');
+      if (idxName === -1 || idxStart === -1 || idxEnd === -1) {
+        throw new Error('Header CSV harus memiliki kolom: name, start, end');
+      }
+      const map = new Map();
+      for (let i = 1; i < lines.length; i++) {
+        const cols = parseCSVLine(lines[i], delimiter);
+        const name = cols[idxName];
+        if (!name) continue;
+        const reason = idxReason !== -1 ? (cols[idxReason] || '') : '';
+        const start = cols[idxStart] || '';
+        const end = cols[idxEnd] || '';
+        const rawStatus = idxStatus !== -1 ? (cols[idxStatus] || 'busy').toLowerCase() : 'busy';
+        const status = rawStatus === 'tentative' ? 'tentative' : 'busy';
+        const key = name.toLowerCase();
+        if (!map.has(key)) {
+          map.set(key, {
+            id: key.replace(/[^a-z0-9]+/g, '-') + '-' + i,
+            name,
+            reason,
+            slots: []
+          });
+        }
+        if (start && end) {
+          map.get(key).slots.push({ start, end, status });
+        }
+      }
+      return Array.from(map.values());
+    }
+
+    function handleImportJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const text = String(reader.result);
+          if (file.name.toLowerCase().endsWith('.json') || text.trim().startsWith('[')) {
+            const parsed = JSON.parse(text);
+            if (!Array.isArray(parsed)) throw new Error('Format bukan array JSON');
+            members = parsed;
+          } else {
+            members = parseCSVMembers(text);
+          }
+          saveMembers();
+          renderAll();
+          showToast(`${members.length} anggota berhasil diimport`);
+        } catch (err) {
+          showToast(err?.message || 'File tidak valid', true);
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // THEME TOGGLE
+    // =========================================================================
+    function applyTheme(theme) {
+      const html = document.documentElement;
+      if (theme === 'light') {
+        html.classList.remove('dark');
+        document.getElementById('theme-label').textContent = 'Gelap';
+      } else {
+        html.classList.add('dark');
+        document.getElementById('theme-label').textContent = 'Terang';
+      }
+      localStorage.setItem(THEME_KEY, theme);
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS
+    // =========================================================================
+    document.getElementById('btn-theme').addEventListener('click', () => {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    });
+
+    document.getElementById('btn-present').addEventListener('click', () => {
+      document.body.classList.toggle('presentation-mode');
+      const active = document.body.classList.contains('presentation-mode');
+      document.getElementById('btn-present-text').textContent = active ? 'Keluar Presentasi' : 'Mode Presentasi';
+    });
+
+    document.getElementById('btn-add').addEventListener('click', openAddMember);
+    document.getElementById('btn-export-json').addEventListener('click', exportJSON);
+    document.getElementById('btn-import-json').addEventListener('click', () => {
+      document.getElementById('input-import-json').click();
+    });
+    document.getElementById('input-import-json').addEventListener('change', handleImportJSON);
+
+    document.getElementById('btn-clear-all').addEventListener('click', () => {
+      openConfirm('Kosongkan Semua Data', 'Hapus semua anggota dari jadwal saat ini?', () => {
+        members = [];
+        saveMembers();
+        renderAll();
+        showToast('Semua data dikosongkan');
+      });
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      openConfirm('Reset ke Data Awal', 'Semua perubahan akan dikembalikan ke 13 data awal tim. Lanjutkan?', () => {
+        members = structuredClone(DEFAULT_MEMBERS);
+        saveMembers();
+        renderAll();
+        showToast('Data direset ke 13 anggota awal');
+      });
+    });
+
+    document.getElementById('toggle-tentative').addEventListener('change', (e) => {
+      countTentativeAsAvailable = e.target.checked;
+      renderAll();
+    });
+
+    document.getElementById('form-member').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('member-id').value;
+      const name = document.getElementById('member-name').value.trim();
+      const reason = document.getElementById('member-reason').value.trim();
+
+      const slots = [];
+      document.querySelectorAll('#slots-container .slot-row').forEach(row => {
+        const start = row.querySelector('.s-start').value;
+        const end = row.querySelector('.s-end').value;
+        const status = row.querySelector('.s-status').value;
+        if (start && end && timeToMinutes(end) > timeToMinutes(start)) {
+          slots.push({ start, end, status });
+        }
+      });
+
+      if (id) {
+        const idx = members.findIndex(m => m.id === id);
+        if (idx !== -1) members[idx] = { ...members[idx], name, reason, slots };
+        showToast(`${name} berhasil diperbarui`);
+      } else {
+        members.push({
+          id: `${name.toLowerCase().replace(/[^a-z0-9]/g, '')}_${Date.now()}`,
+          name,
+          reason,
+          slots
+        });
+        showToast(`${name} berhasil ditambahkan`);
+      }
+
+      saveMembers();
+      renderAll();
+      closeMemberModal();
+    });
+
+    document.getElementById('confirm-cancel').addEventListener('click', closeConfirm);
+    document.getElementById('confirm-ok').addEventListener('click', () => {
+      if (typeof confirmCallback === 'function') confirmCallback();
+      closeConfirm();
+    });
+
+    // Init
+    applyTheme(localStorage.getItem(THEME_KEY) || 'dark');
+    renderAll();
+  </script>
+</body>
+</html>
