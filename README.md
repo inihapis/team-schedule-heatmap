@@ -17,14 +17,8 @@ Lihat daftar fitur lengkapnya di [FEATURES.md](./FEATURES.md).
 1. Buka file `index.html` langsung di browser (klik dua kali).
 2. Untuk mencoba data contoh, gunakan data bawaan atau import `template_jadwal_tim.csv`.
 
-## Format Template CSV
-Gunakan `template_jadwal_tim.csv` atau `template_jadwal_tim.xlsx` sebagai acuan. Struktur kolom:
-- `name` *(wajib)*: Nama anggota. Jika memiliki lebih dari satu slot waktu, tulis baris baru dengan `name` yang sama.
-- `role` *(opsional)*: Jabatan atau divisi anggota.
-- `reason` *(opsional)*: Alasan/kegiatan (misal: `Kelas`, `Meeting`, `Shift Kerja`).
-- `start` *(wajib)*: Jam mulai format `HH:MM` (contoh: `09:00`).
-- `end` *(wajib)*: Jam selesai format `HH:MM` (contoh: `11:30`).
-- `status` *(opsional)*: `busy` (default) atau `tentative`.
+## Format Template CSV & XLSX
+Gunakan `template_jadwal_tim.csv` atau `template_jadwal_tim.xlsx` sebagai acuan. Panduan lengkap cara mengisi anggota yang **Free seharian** maupun **lebih dari 1 jadwal** tersedia di [PANDUAN_IMPORT.md](./PANDUAN_IMPORT.md).
 
 ## Deploy ke Vercel
 1. Push repository ini ke GitHub (pastikan hanya `index.html`, `template_jadwal_tim.csv`, `template_jadwal_tim.xlsx`, `README.md`, dan `FEATURES.md` yang di-push).
