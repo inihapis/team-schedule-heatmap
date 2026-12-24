@@ -1,7 +1,7 @@
 # Daftar Fitur — Heatmap Irisan Jadwal Tim
 
 ## 1. Visualisasi Heatmap & KPI
-- **Matriks Slot 30 Menit:** Menampilkan ketersediaan setiap anggota pada rentang jam yang dipilih.
+- **Matriks Slot 30 Menit:** Menampilkan ketersediaan setiap anggota pada rentang jam yang dipilih, lengkap dengan indikator **Jam Tidak Bisa (merah) / Jam Bisa (hijau)** per anggota.
 - **Ringkasan KPI:** Menampilkan jumlah anggota, waktu terbaik (*Sweet Spot*), dan waktu paling padat (*Worst Time*).
 - **Detail Slot Interaktif:** Klik kolom jam mana saja untuk melihat daftar anggota yang *Available*, *Tentatif*, dan *Sibuk* beserta alasannya.
 - **Mode Tentatif:** Opsi untuk menghitung status *Tentatif* sebagai *Available* dalam perhitungan KPI dan heatmap.
