@@ -1,9 +1,9 @@
-name,reason,start,end,status
-Raka,Meeting Klien,09:00,11:30,busy
-Raka,Review Desain,14:00,15:30,busy
-Sinta,Kuliah Pagi,08:00,11:00,busy
-Bima,Standup & Coding,09:30,12:00,busy
-Dewi,Menunggu konfirmasi jadwal,13:00,17:00,tentative
-Fajar,Shift Kerja,10:00,16:00,busy
-Nadia,Kelas Siang,12:30,15:00,busy
-Reno,Fleksibel (tentatif),07:00,10:00,tentative
+name,role,reason,start,end,status
+Raka,PM,Meeting Klien,09:00,11:30,busy
+Raka,PM,Review Desain,14:00,15:30,busy
+Sinta,UI/UX,Kuliah Pagi,08:00,11:00,busy
+Bima,Backend,Standup & Coding,09:30,12:00,busy
+Dewi,Frontend,Menunggu konfirmasi jadwal,13:00,17:00,tentative
+Fajar,QA,Shift Kerja,10:00,16:00,busy
+Nadia,UI/UX,Kelas Siang,12:30,15:00,busy
+Reno,,Fleksibel (tentatif),07:00,10:00,tentative
