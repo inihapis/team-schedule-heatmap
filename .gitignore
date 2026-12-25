@@ -1,0 +1,8 @@
+.env
+.env.local
+.env.*.local
+.vercel
+node_modules
+Daftar ketidakhadiran.xlsx
+import_daftar_ketidakhadiran.csv
+jadwal_tim_terkonversi.xlsx

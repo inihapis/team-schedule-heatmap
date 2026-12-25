@@ -16,14 +16,16 @@
 - **Rentang Jam Dinamis:** Ubah jam mulai dan jam selesai heatmap (`00:00 – 23:00`) langsung dari header.
 - **Sorting Anggota:**
   - *Urutan Asli*
-  - *Nama (A–Z)*
-  - *Jabatan (A–Z)*
-  - *Jam Kosong Terbanyak*
-  - *Status di Jam Terpilih* (Available → Tentatif → Sibuk)
+  - *Nama*
+  - *Jabatan*
+  - *Jam Kosong*
+  - *Status Jam Terpilih* (Available → Tentatif → Sibuk)
+  - Mendukung arah **Ascending (`↑ Asc`)** dan **Descending (`↓ Desc`)**.
 - **Dark / Light Mode:** Dukungan tema gelap dan terang yang tersimpan otomatis.
-- **Mode Presentasi:** Menyembunyikan tombol-tombol edit agar tampilan lebih bersih saat dibagikan di layar rapat.
+- **Mode Presentasi:** Menyembunyikan tombol-tombol edit agar tampilan lebih bersih saat dibagikan di layar rapat, serta otomatis *fullscreen landscape* di perangkat mobile yang mendukung.
 
-## 4. Import & Export Data
-- **Import CSV / JSON:** Mendukung pemisah koma (`,`) maupun titik koma (`;`) dari Excel/Google Sheets.
-- **Export CSV:** Mengunduh jadwal aktif menjadi file `jadwal-tim.csv`.
+## 4. Import, Export & Berbagi Link
+- **Import CSV / XLSX / JSON:** Mendukung file Excel (`.xlsx`/`.xls`), `.csv` (pemisah `,` maupun `;`), dan `.json`, termasuk penggabungan otomatis beberapa jadwal pada nama yang sama.
+- **Export CSV & XLSX:** Mengunduh jadwal aktif menjadi `jadwal-tim.csv` atau `jadwal-tim.xlsx`.
+- **Shareable Short Link (`Bagikan`):** Membuat link pendek (`?id=xxxxxxxx`) via serverless API (`/api/share` + Upstash Redis, TTL 90 hari), dengan fallback kompresi URL (`LZString`) saat dibuka lokal (`file://`).
 - **Template Siap Pakai:** Tersedia `template_jadwal_tim.csv` dan `template_jadwal_tim.xlsx`.

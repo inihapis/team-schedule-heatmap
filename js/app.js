@@ -231,20 +231,38 @@ document.getElementById('btn-sort-dir').addEventListener('click', (e) => {
   renderAll();
 });
 
-// Shareable Link (LZ-String compact encoding)
+// Shareable Link (Serverless Short ID via /api/share, fallback ke LZ-String)
 document.getElementById('btn-share-link').addEventListener('click', async () => {
-  if (typeof LZString === 'undefined') {
-    showToast('Library kompresi belum termuat', true);
-    return;
+  let url = '';
+  if (location.protocol.startsWith('http')) {
+    try {
+      const resp = await fetch('/api/share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ members, startHour, endHour })
+      });
+      if (resp.ok) {
+        const { id } = await resp.json();
+        if (id) url = `${location.origin}${location.pathname}?id=${id}`;
+      }
+    } catch {}
   }
-  const compact = members.map(m => [
-    m.name,
-    m.role || '',
-    m.reason || '',
-    (m.slots || []).map(s => [s.start, s.end, s.status === 'tentative' ? 1 : 0])
-  ]);
-  const encoded = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
-  const url = `${location.origin}${location.pathname}?d=${encoded}`;
+
+  if (!url) {
+    if (typeof LZString === 'undefined') {
+      showToast('Library kompresi belum termuat', true);
+      return;
+    }
+    const compact = members.map(m => [
+      m.name,
+      m.role || '',
+      m.reason || '',
+      (m.slots || []).map(s => [s.start, s.end, s.status === 'tentative' ? 1 : 0])
+    ]);
+    const encoded = LZString.compressToEncodedURIComponent(JSON.stringify(compact));
+    url = `${location.origin}${location.pathname}?d=${encoded}`;
+  }
+
   try {
     await navigator.clipboard.writeText(url);
     showToast('Link jadwal disalin ke clipboard');
@@ -253,9 +271,34 @@ document.getElementById('btn-share-link').addEventListener('click', async () => 
   }
 });
 
-// Load from ?d= shareable link if present
-(function loadFromShareUrl() {
+// Load from ?id= (database) or ?d= (LZ-String) shareable link if present
+(async function loadFromShareUrl() {
   const params = new URLSearchParams(location.search);
+  const id = params.get('id');
+  if (id && location.protocol.startsWith('http')) {
+    try {
+      const resp = await fetch(`/api/share?id=${encodeURIComponent(id)}`);
+      if (!resp.ok) throw new Error('Jadwal tidak ditemukan');
+      const data = await resp.json();
+      if (Array.isArray(data.members)) {
+        members = data.members;
+        if (Number.isInteger(data.startHour) && Number.isInteger(data.endHour) && data.startHour < data.endHour) {
+          startHour = data.startHour;
+          endHour = data.endHour;
+          startHourSelect.value = String(startHour);
+          endHourSelect.value = String(endHour);
+          buildSlots();
+        }
+        saveMembers();
+        renderAll();
+        showToast(`Jadwal (${members.length} anggota) dimuat dari link`);
+        return;
+      }
+    } catch {
+      showToast('Link jadwal tidak ditemukan atau sudah kedaluwarsa', true);
+    }
+  }
+
   const d = params.get('d');
   if (!d || typeof LZString === 'undefined') return;
   try {
